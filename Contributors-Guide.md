@@ -10,7 +10,7 @@ There are few concepts that go together to make up the wrapper. If they make sen
 
 Endpoints are callable classes that know how to take some input and return as output the correct path and paramaters to query the Zendesk API with. For example, if the ticket endpoint is passed a list of ids to delete, it would output something along the lines of `tickets/destroy_many.json?ids=1,2,3,4,5`. That's all it needs to do. 
 
-At the bottom of `zenpy/lib/endpoint.py` is the container class `Endpoint`. This encapsulates all the endpoints and structures them to mirror the structure of Zendesk's API. 
+The `zenpy/lib/endpoint.py` file contains the factory class `EndpointFactory`. This encapsulates all the endpoints and structures them to mirror the structure of Zendesk's API. 
 
 The endpoint code is the oldest in Zenpy and is pretty ugly. I could refactor it but it's working pretty well. There is definitely a more elegant approach to the problem then the one used in these classes... 
 
@@ -30,10 +30,10 @@ A `ResponseHandler` knows how to identify a response that it can handle, and als
 
 ### Api Objects
 
-The Zendesk API contains many objects. I am way too lazy to write the code for them all, so I wrote a tool to generate Python classes from JSON instead. It uses Jinja templating and can be found in `zenpy/tools`. The tool itself is a little nasty, but it does the job. It can be executed from the `zenpy/tools` directory as follows:
+The Zendesk API contains many objects. I am way too lazy to write the code for them all, so I wrote a tool to generate Python classes from JSON instead. It uses Jinja templating and can be found in `tools`. The tool itself is a little nasty, but it does the job. It can be executed from the `tools` directory as follows:
 
 ```bash
-./gen_classes.py --spec-path ../specification/ --doc-json doc_dict.json -o ../lib/
+./gen_classes.py --spec-path ../zenpy/specification/ --doc-json doc_dict.json -o ../zenpy/lib/
 ```
 Creating a new object is as simple as creating a file in the `zenpy/specification` directory and executing the tool. Once that's done, it will also need to be added to the relevant mapping class in `zenpy/lib/object_manager.py`.
 
@@ -44,7 +44,7 @@ For the objects themselves, the idea is that any attribute of an object that can
 
 The general flow of execution for a POST, PUT, DELETE action is as follows:
 
-Api -> RequestHandler -> Endpoint -> HTTP METHOD -> ResponseHandler -> (ApiObject or ResultGenerator) returned to user. There are a few steps in between like checking the response, caching created objects etc, but that's the general idea. 
+Api -> RequestHandler -> Endpoint -> HTTP METHOD -> ResponseHandler -> (ApiObject or ResultGenerator) returned to user. There are a few steps in between like checking the response, caching objects etc, but that's the general idea. 
 
 For a GET request it is as above except the caches are first checked and a request is only generated if the object is not present. 
 
