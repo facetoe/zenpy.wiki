@@ -12,7 +12,6 @@ Endpoints are callable classes that know how to take some input and return as ou
 
 The `zenpy/lib/endpoint.py` file contains the factory class `EndpointFactory`. This encapsulates all the endpoints and structures them to mirror the structure of Zendesk's API. 
 
-The endpoint code is the oldest in Zenpy and is pretty ugly. I could refactor it but it's working pretty well. There is definitely a more elegant approach to the problem then the one used in these classes... 
 
 ### Apis
 
@@ -30,7 +29,7 @@ A `ResponseHandler` knows how to identify a response that it can handle, and als
 
 ### Api Objects
 
-The Zendesk API contains many objects. I am way too lazy to write the code for them all, so I wrote a tool to generate Python classes from JSON instead. It uses Jinja templating and can be found in `tools`. The tool itself is a little nasty, but it does the job. It can be executed from the `tools` directory as follows:
+The Zendesk API contains many objects. I am way too lazy to write the code for them all, so I wrote a tool to generate Python classes from JSON instead. It uses Jinja templating and can be found in `tools`. It can be executed from the `tools` directory as follows:
 
 ```bash
 ./gen_classes.py --spec-path ../zenpy/specification/ --doc-json doc_dict.json -o ../zenpy/lib/
