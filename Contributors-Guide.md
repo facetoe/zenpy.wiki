@@ -32,9 +32,9 @@ A `ResponseHandler` knows how to identify a response that it can handle, and als
 The Zendesk API contains many objects. I am way too lazy to write the code for them all, so I wrote a tool to generate Python classes from JSON instead. It uses Jinja templating and can be found in `tools`. It can be executed from the `tools` directory as follows:
 
 ```bash
-./gen_classes.py --spec-path ../zenpy/specification/ --doc-json doc_dict.json -o ../zenpy/lib/
+./gen_classes.py --spec-path ../specification/ --doc-json doc_dict.json -o ../zenpy/lib/
 ```
-Creating a new object is as simple as creating a file in the `zenpy/specification` directory and executing the tool. Once that's done, it will also need to be added to the relevant mapping class in `zenpy/lib/object_manager.py`.
+Creating a new object is as simple as creating a file in the `zenpy/specification` directory and executing the tool. Once that's done, it will also need to be added to the relevant mapping class in `zenpy/lib/mapping.py`.
 
 For the objects themselves, the idea is that any attribute of an object that can be presented in a more user friendly manner should be converted before being returned. So for example strings representing time should be presented as `datetime` objects, id's for linked objects should be fetched and deserialized and responses that involve pagination should be exposed as generators. 
 
