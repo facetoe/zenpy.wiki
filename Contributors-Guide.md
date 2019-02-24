@@ -1,17 +1,16 @@
-
 # Contributors Guide
 
 Looking to hack on Zenpy? Awesome! In this guide I will explain how things hang together to (hopefully) get you started.
 
 ## Zenpy Concepts and Terminology
+
 There are few concepts that go together to make up the wrapper. If they make sense, it should be pretty easy to change things. 
 
 ### Endpoints
 
-Endpoints are callable classes that know how to take some input and return as output the correct path and paramaters to query the Zendesk API with. For example, if the ticket endpoint is passed a list of ids to delete, it would output something along the lines of `tickets/destroy_many.json?ids=1,2,3,4,5`. That's all it needs to do. 
+Endpoints are callable classes that know how to take some input and return as output the correct path and parameters to query the Zendesk API with. For example, if the ticket endpoint is passed a list of ids to delete, it would output something along the lines of `tickets/destroy_many.json?ids=1,2,3,4,5`. That's all it needs to do. 
 
 The `zenpy/lib/endpoint.py` file contains the factory class `EndpointFactory`. This encapsulates all the endpoints and structures them to mirror the structure of Zendesk's API. 
-
 
 ### Apis
 
@@ -34,19 +33,32 @@ The Zendesk API contains many objects. I am way too lazy to write the code for t
 ```bash
 ./gen_classes.py --spec-path ../specification/ --doc-json doc_dict.json -o ../zenpy/lib/
 ```
+
 Creating a new object is as simple as creating a file in the `zenpy/specification` directory and executing the tool. Once that's done, it will also need to be added to the relevant mapping class in `zenpy/lib/mapping.py`.
 
 For the objects themselves, the idea is that any attribute of an object that can be presented in a more user friendly manner should be converted before being returned. So for example strings representing time should be presented as `datetime` objects, id's for linked objects should be fetched and deserialized and responses that involve pagination should be exposed as generators. 
 
+### Debugging
+
+During your work on project contribution or your own project it may be useful to track `zenpy` requests and cache use. Some logging implemented in `zenpy`, so you can switch it on. To do it add this to you application after `zenpy_client` init:
+
+```python
+import logging
+log = logging.getLogger()
+log.setLevel(logging.DEBUG)
+ch = logging.StreamHandler(sys.stdout)
+formatter = logging.Formatter('%(levelname)s - %(message)s')
+ch.setFormatter(formatter)
+log.addHandler(ch)
+logging.getLogger("requests").setLevel(logging.WARNING)
+```
 
 ## Putting it all together. 
 
 The general flow of execution for a POST, PUT, DELETE action is as follows:
 
-Api -> RequestHandler -> Endpoint -> HTTP METHOD -> ResponseHandler -> (ApiObject or ResultGenerator) returned to user. There are a few steps in between like checking the response, caching objects etc, but that's the general idea. 
+Api -> RequestHandler -> Endpoint -> HTTP METHOD -> ResponseHandler -> (ApiObject or ResultGenerator) returned to user. There are a few steps in between like checking the response, caching objects etc, but that's a general idea. 
 
-For a GET request it is as above except the caches are first checked and a request is only generated if the object is not present. 
+For a GET request, it is as above except the caches are first checked and a request is only generated if the object is not present. 
 
-Anyway, hopefully this has been a helpful overview of how Zenpy works. If you have any questions, just ask!
-
-
+Anyway, hopefully, this has been a helpful overview of how Zenpy works. If you have any questions, just ask!
