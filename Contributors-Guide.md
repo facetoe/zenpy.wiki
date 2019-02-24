@@ -43,7 +43,7 @@ For the objects themselves, the idea is that any attribute of an object that can
 During your work on project contribution or your own project it may be useful to track `zenpy` requests and cache use. Some logging implemented in `zenpy`, so you can switch it on. To do it add this to you application after `zenpy_client` init:
 
 ```python
-import logging
+import logging, sys
 log = logging.getLogger()
 log.setLevel(logging.DEBUG)
 ch = logging.StreamHandler(sys.stdout)
